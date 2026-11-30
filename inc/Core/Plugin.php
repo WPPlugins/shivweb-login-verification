@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SWLV\Core;
 
 use SWLV\Admin\SettingsPage;
+use SWLV\Admin\UsageData;
 use SWLV\Api\AuthGuard;
 use SWLV\Cli\Commands;
 use SWLV\Gate\Eligibility;
@@ -22,6 +23,7 @@ use SWLV\Otp\TrustedDevice;
 use SWLV\Registration\AbandonedAccounts;
 use SWLV\Registration\PendingSignup;
 use SWLV\Registration\RegistrationGate;
+use SWLV\Telemetry\Telemetry;
 
 /**
  * Builds every service exactly once and wires their hooks. There is no
@@ -75,6 +77,7 @@ final class Plugin {
 		$signups     = new PendingSignup( $settings, $mailer );
 		$reg_gate    = new RegistrationGate( $settings, $eligibility, $signups );
 		$abandoned   = new AbandonedAccounts( $settings, $eligibility );
+		$telemetry   = new Telemetry( $settings );
 
 		$sessions->register_hooks();
 		$screen->register_hooks();
@@ -83,13 +86,16 @@ final class Plugin {
 		$trusted->register_hooks();
 		$reg_gate->register_hooks();
 		$abandoned->register_hooks();
+		$telemetry->register_hooks();
 
 		if ( class_exists( 'WooCommerce' ) ) {
 			( new WooCommerce() )->register_hooks();
 		}
 
 		if ( is_admin() ) {
-			( new SettingsPage( $settings, $mailer ) )->register_hooks();
+			$usage_data = new UsageData( $telemetry );
+			$usage_data->register_hooks();
+			( new SettingsPage( $settings, $mailer, $usage_data ) )->register_hooks();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
@@ -104,12 +110,15 @@ final class Plugin {
 	 */
 	public static function activate(): void {
 		add_option( Settings::OPTION, Settings::defaults() );
+		Telemetry::on_activate();
 	}
 
 	/**
-	 * Deactivation: leave settings in place, remove our scheduled event.
+	 * Deactivation: leave settings in place, remove our scheduled events.
+	 * A site that allowed usage reports sends one last report saying so.
 	 */
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( AbandonedAccounts::CRON_HOOK );
+		Telemetry::on_deactivate();
 	}
 }

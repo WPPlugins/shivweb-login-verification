@@ -27,11 +27,12 @@ final class SettingsPage {
 
 	/**
 	 * Settings supply the data and the sanitizer; the mailer sends the
-	 * enable-guard test codes.
+	 * enable-guard test codes; usage data renders its own section.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Mailer $mailer,
+		private readonly UsageData $usage_data,
 	) {}
 
 	/**
@@ -234,6 +235,8 @@ final class SettingsPage {
 					$this->text_row( 'msg_send_failed', __( 'Email failed to send', 'shivweb-login-verification' ), (string) $all['msg_send_failed'] );
 					?>
 				</table>
+
+				<?php $this->usage_data->render_settings_rows(); ?>
 
 				<?php submit_button(); ?>
 			</form>

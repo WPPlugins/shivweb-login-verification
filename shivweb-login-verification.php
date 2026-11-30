@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: ShivWeb Login Verification
- * Description: Requires an email one time code after login, by user role, on WordPress and WooCommerce, including the block checkout.
- * Version: 1.0.0
+ * Plugin Name: ShivWeb Login Verification: Email OTP & Two-Factor (2FA) for WooCommerce
+ * Description: Two-factor authentication (2FA) by email OTP for WordPress and WooCommerce logins, including the block checkout. Choose which roles need a code.
+ * Version: 1.0.1
  * Requires at least: 7.0
  * Requires PHP: 8.2
  * Author: Shiv Web
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SWLV_VERSION', '1.0.0' );
+define( 'SWLV_VERSION', '1.0.1' );
 define( 'SWLV_FILE', __FILE__ );
 define( 'SWLV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SWLV_URL', plugin_dir_url( __FILE__ ) );

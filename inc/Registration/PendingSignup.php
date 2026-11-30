@@ -23,7 +23,11 @@ use SWLV\Otp\Mailer;
  *
  * Send throttles are per email and per IP: registration endpoints are
  * reachable logged out, so without them anyone could email-bomb an
- * arbitrary address or burn the site's mail quota.
+ * arbitrary address or burn the site's mail quota. The per email cap is
+ * the tight one, because it protects the inbox being targeted. The per
+ * IP cap is deliberately loose: behind Cloudflare or another proxy every
+ * visitor can share one address, and a tight cap there would block all
+ * sign-ups on the site.
  */
 final class PendingSignup {
 
@@ -31,7 +35,7 @@ final class PendingSignup {
 	private const MAX_ATTEMPTS  = 5;
 
 	private const EMAIL_SENDS_PER_WINDOW = 5;
-	private const IP_SENDS_PER_WINDOW    = 15;
+	private const IP_SENDS_PER_WINDOW    = 100;
 	private const SEND_WINDOW            = HOUR_IN_SECONDS;
 
 	/**
@@ -60,8 +64,16 @@ final class PendingSignup {
 		$email_key = 'swlv_regsend_e_' . hash( 'sha256', strtolower( $email ) );
 		$ip_key    = 'swlv_regsend_i_' . hash( 'sha256', $ip );
 
+		/**
+		 * Registration codes one IP address may request per hour.
+		 *
+		 * @param int $limit Default 100. Each email address is separately
+		 *                   capped at 5 per hour.
+		 */
+		$ip_limit = max( 1, (int) apply_filters( 'swlv_registration_ip_send_limit', self::IP_SENDS_PER_WINDOW ) );
+
 		if ( $this->throttle_count( $email_key ) >= self::EMAIL_SENDS_PER_WINDOW
-			|| $this->throttle_count( $ip_key ) >= self::IP_SENDS_PER_WINDOW ) {
+			|| $this->throttle_count( $ip_key ) >= $ip_limit ) {
 			return array(
 				'ok'    => false,
 				'error' => 'throttled',

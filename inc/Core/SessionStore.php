@@ -11,6 +11,7 @@ namespace SWLV\Core;
 
 use SWLV\Gate\Eligibility;
 use SWLV\Otp\TrustedDevice;
+use SWLV\Registration\AbandonedAccounts;
 use SWLV\Registration\PendingSignup;
 use WP_Session_Tokens;
 use WP_User;
@@ -152,6 +153,8 @@ final class SessionStore {
 		// everything else fails closed to pending.
 		$fresh_signup = PendingSignup::consume_registered_flag( (int) $user->ID );
 
+		$this->clear_dormant_registration_tag( $user );
+
 		if ( ! $this->eligibility->enforced_for( $user ) ) {
 			// Even when the login gate does not apply, a fresh signup
 			// under registration verification must still be challenged.
@@ -192,9 +195,31 @@ final class SessionStore {
 
 		// Not proven pre-account: create-then-verify. Tag the account so
 		// the abandoned account sweep can find it if the owner walks away.
-		update_user_meta( (int) $user->ID, 'swlv_unverified_registration', time() );
+		update_user_meta( (int) $user->ID, AbandonedAccounts::META, time() );
 
 		return true;
+	}
+
+	/**
+	 * Drop a dormant unverified-registration tag on login.
+	 *
+	 * With registration verification off, or the kill switch pulled, the
+	 * tag can never be cleared by verifying, yet the account is clearly
+	 * in use: its owner is logging in right now. Left in place, turning
+	 * the feature back on later would hand this live account to the
+	 * abandoned account sweep. While the feature is on, the tag stays:
+	 * verifying on the OTP screen is what clears it.
+	 */
+	private function clear_dormant_registration_tag( WP_User $user ): void {
+		if ( $this->settings->verify_at_registration() && ! $this->eligibility->kill_switch_active() ) {
+			return;
+		}
+
+		if ( '' === (string) get_user_meta( (int) $user->ID, AbandonedAccounts::META, true ) ) {
+			return;
+		}
+
+		delete_user_meta( (int) $user->ID, AbandonedAccounts::META );
 	}
 
 	/**

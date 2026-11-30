@@ -96,10 +96,17 @@ final class AbandonedAccounts {
 
 		$cutoff = time() - $max_age;
 
+		// Only tags already past the cutoff, oldest first. Asking for any
+		// tag would let a busy shop fill every batch with accounts still
+		// inside their grace period, and the old ones would never be reached.
 		$user_ids = get_users(
 			array(
 				'meta_key'     => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- bounded daily cron query.
-				'meta_compare' => 'EXISTS',
+				'meta_value'   => $cutoff, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- bounded daily cron query.
+				'meta_compare' => '<=',
+				'meta_type'    => 'NUMERIC',
+				'orderby'      => 'meta_value_num',
+				'order'        => 'ASC',
 				'number'       => self::BATCH,
 				'fields'       => 'ID',
 			)

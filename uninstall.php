@@ -3,6 +3,7 @@
  * Uninstall cleanup.
  *
  * Removes everything the plugin stored, on every site of a network.
+ * Uninstalling sends nothing anywhere.
  * Session payloads are WordPress session data and vanish with the
  * sessions themselves, so they need no cleanup here.
  *
@@ -20,8 +21,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  */
 function swlv_uninstall_site() {
 	delete_option( 'swlv_settings' );
+	delete_option( 'swlv_telemetry' );
 
 	wp_clear_scheduled_hook( 'swlv_cleanup_abandoned_accounts' );
+	wp_clear_scheduled_hook( 'swlv_telemetry_ping' );
 
 	/*
 	 * Transients are self-expiring, but a leftover sweep keeps the options

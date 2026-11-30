@@ -47,7 +47,7 @@ final class Gate {
 	/**
 	 * Attach to every gated surface.
 	 *
-	 * template_redirect at -1: WooCommerce dispatches its wc-ajax
+	 * The front end guard runs on template_redirect at -1: WooCommerce dispatches its wc-ajax
 	 * endpoints from template_redirect at priority 0 and then dies, so
 	 * the gate must run before 0 or a pending session could call every
 	 * wc_ajax_* action. The screen intercepts one step earlier at -2.
@@ -55,8 +55,13 @@ final class Gate {
 	 * pre_comment_on_post: wp-comments-post.php never fires
 	 * template_redirect or admin_init, so the comment endpoint needs its
 	 * own guard.
+	 *
+	 * parse_request at -1: WooCommerce dispatches its legacy ?wc-api=
+	 * callbacks from parse_request at priority 0 and then dies, long
+	 * before template_redirect, so those URLs need a guard of their own.
 	 */
 	public function register_hooks(): void {
+		add_action( 'parse_request', array( $this, 'guard_wc_api' ), -1 );
 		add_action( 'template_redirect', array( $this, 'guard_front_end' ), -1 );
 		add_action( 'admin_init', array( $this, 'guard_admin' ), 1 );
 		add_filter( 'rest_authentication_errors', array( $this, 'guard_rest' ), 99 );
@@ -68,6 +73,25 @@ final class Gate {
 	 */
 	public function guard_front_end(): void {
 		if ( ! $this->should_block() ) {
+			return;
+		}
+
+		$this->redirect_to_screen();
+	}
+
+	/**
+	 * Legacy WooCommerce API callbacks (?wc-api=...). Server to server
+	 * gateway callbacks carry no auth cookie and are never touched; only
+	 * a pending browser session is sent to the OTP screen, carrying the
+	 * callback URL so it continues there after verifying.
+	 *
+	 * @param mixed $wp The current WP request object.
+	 */
+	public function guard_wc_api( mixed $wp ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only, nothing is processed.
+		$requested = ( $wp instanceof \WP && ! empty( $wp->query_vars['wc-api'] ) ) || ! empty( $_GET['wc-api'] );
+
+		if ( ! $requested || ! $this->should_block() ) {
 			return;
 		}
 
