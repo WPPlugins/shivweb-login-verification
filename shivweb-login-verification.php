@@ -1,10 +1,10 @@
 <?php
 /**
- * Plugin Name: ShivWeb Login Verification: Email OTP & Two-Factor (2FA) for WooCommerce
+ * Plugin Name: Email OTP & Two-Factor (2FA) for WooCommerce: ShivWeb Login Verification
  * Description: Two-factor authentication (2FA) by email OTP for WordPress and WooCommerce logins, including the block checkout. Choose which roles need a code.
- * Version: 1.0.1
- * Requires at least: 7.0
- * Requires PHP: 8.2
+ * Version: 1.0.2
+ * Requires at least: 6.5
+ * Requires PHP: 8.1
  * Author: Shiv Web
  * Author URI: https://shivweb.com/
  * License: GPLv2 or later
@@ -16,7 +16,7 @@
 
 /*
  * This bootstrap must stay parseable on PHP 5.6 so an unsupported site
- * gets an admin notice instead of a white screen. All modern (8.2) code
+ * gets an admin notice instead of a white screen. All modern (8.1) code
  * lives under inc/ and is only loaded after the requirement checks pass.
  */
 
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SWLV_VERSION', '1.0.1' );
+define( 'SWLV_VERSION', '1.0.2' );
 define( 'SWLV_FILE', __FILE__ );
 define( 'SWLV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SWLV_URL', plugin_dir_url( __FILE__ ) );
@@ -47,13 +47,13 @@ function swlv_requirements_notice( $requirement, $current ) {
 			if ( 'php' === $requirement ) {
 				$message = sprintf(
 					/* translators: %s: current PHP version. */
-					__( 'ShivWeb Login Verification requires PHP 8.2 or newer. Your site runs PHP %s, so the plugin is inactive.', 'shivweb-login-verification' ),
+					__( 'ShivWeb Login Verification requires PHP 8.1 or newer. Your site runs PHP %s, so the plugin is inactive.', 'shivweb-login-verification' ),
 					$current
 				);
 			} else {
 				$message = sprintf(
 					/* translators: %s: current WordPress version. */
-					__( 'ShivWeb Login Verification requires WordPress 7.0 or newer. Your site runs WordPress %s, so the plugin is inactive.', 'shivweb-login-verification' ),
+					__( 'ShivWeb Login Verification requires WordPress 6.5 or newer. Your site runs WordPress %s, so the plugin is inactive.', 'shivweb-login-verification' ),
 					$current
 				);
 			}
@@ -71,12 +71,12 @@ function swlv_requirements_notice( $requirement, $current ) {
 function swlv_bootstrap() {
 	global $wp_version;
 
-	if ( version_compare( PHP_VERSION, '8.2', '<' ) ) {
+	if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 		swlv_requirements_notice( 'php', PHP_VERSION );
 		return;
 	}
 
-	if ( version_compare( $wp_version, '7.0', '<' ) ) {
+	if ( version_compare( $wp_version, '6.5', '<' ) ) {
 		swlv_requirements_notice( 'wp', $wp_version );
 		return;
 	}

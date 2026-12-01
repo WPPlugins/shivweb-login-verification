@@ -430,7 +430,7 @@ JS;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?php echo esc_html__( 'Verify your email', 'shivweb-login-verification' ); ?></title>
-<?php wp_print_styles( 'swlv-screen' ); ?>
+		<?php wp_print_styles( 'swlv-screen' ); ?>
 </head>
 <body>
 <div class="swlv-card">
@@ -480,7 +480,7 @@ JS;
 		<a href="<?php echo esc_url( wp_logout_url() ); ?>"><?php echo esc_html__( 'Log out', 'shivweb-login-verification' ); ?></a>
 	</p>
 </div>
-<?php wp_print_scripts( 'swlv-screen' ); ?>
+		<?php wp_print_scripts( 'swlv-screen' ); ?>
 </body>
 </html>
 		<?php

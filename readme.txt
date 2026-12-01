@@ -1,32 +1,24 @@
-=== ShivWeb Login Verification: Email OTP & Two-Factor (2FA) for WooCommerce ===
+=== Email OTP & Two-Factor (2FA) for WooCommerce: ShivWeb Login Verification ===
 Contributors: shivweb
-Tags: 2fa, two-factor authentication, otp login, email verification, login security
-Requires at least: 7.0
+Tags: email otp, otp login, 2fa, woocommerce, email verification
+Requires at least: 6.5
 Tested up to: 7.2
-Requires PHP: 8.2
-Stable tag: 1.0.1
+Requires PHP: 8.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Two-factor authentication (2FA) by email OTP for WordPress and WooCommerce logins, including the block checkout. No app, no API keys.
+Free two-factor authentication (2FA) by email OTP for WordPress and WooCommerce logins, including the block checkout. No app, no API keys.
 
 == Description ==
 
-ShivWeb Login Verification adds two-factor authentication (2FA) to WordPress and WooCommerce logins with a one-time password (OTP) sent by email. A user signs in with their password as usual, then types the code from their inbox. Someone who has stolen a password but cannot open the inbox stays locked out.
+ShivWeb Login Verification is a free plugin that adds two-factor authentication (2FA) to WordPress and WooCommerce logins with a one-time password (OTP) sent by email. A user signs in with their password as usual, then types the code from their inbox. Someone who has stolen a password but cannot open the inbox stays locked out.
 
 Your users don't need an authenticator app, and you don't need an SMS service, an account anywhere, or API keys. Codes go out through your site's own email, so the SMTP plugin you already use handles delivery.
 
 Many people know this as two-step verification. It is one of the simplest ways to add login security to a WooCommerce store, because customers already have the one thing it needs: their email.
 
 https://www.youtube.com/watch?v=-tv3M25RCyk
-
-= Why add a second step to your login =
-
-Passwords leak all the time. People reuse the same password across shops, newsletters and forums, and when one of those sites is breached, attackers try the leaked email and password pairs everywhere else. Phishing emails, now often written with AI tools, trick people into typing their password on fake pages. Either way, the attacker ends up with a working password.
-
-A second step changes that. With email OTP verification switched on, a correct password is no longer enough. The attacker also needs a fresh code that was just sent to the account owner's inbox, and that code expires within minutes.
-
-For a WooCommerce store this protects what customers trust you with: their saved addresses, their order history and their account details. For membership, course and community sites it stops shared or leaked passwords from becoming shared accounts.
 
 = How a login works =
 
@@ -40,9 +32,9 @@ Until the code is entered, the session can't do anything else. It can't open oth
 
 = What makes it different =
 
-Most login OTP plugins hook into one login form. This one checks the session itself, on the server, after any login. That one design choice is why it covers forms other plugins miss, like the WooCommerce block checkout, and why a held session can't sneak past through admin-ajax, the REST API or the comment form.
+A code field added to one login form only protects that form. This plugin checks the session itself, on the server, after any login. That one design choice is why it covers logins that never show a form, like the WooCommerce block checkout, and why a held session can't sneak past through admin-ajax, the REST API or the comment form.
 
-It is also built to be easy to trust. There is no account to create, no external service in the middle, no bundled libraries and no hidden upsell. The settings fit on one screen, and the safety switches are there from the first minute.
+It is also built to be easy to trust. There is no account to create, no external service in the middle, no bundled libraries and no hidden upsell. There is no paid version and no monthly allowance of codes to use up, because every code goes out through your own mail setup. The settings fit on one screen, and the safety switches are there from the first minute.
 
 = Who it's for =
 
@@ -75,7 +67,7 @@ The plugin was built for WooCommerce from the start, and it covers every place a
 * the WooCommerce block checkout, which signs customers in through the Store API in the background
 * wp-login.php and wp-admin
 
-Most OTP login plugins add a field to the login form. The block checkout never shows that field, so those plugins can't protect it. This plugin checks the session after login, on the server. While a session is waiting for its code, the Store API refuses checkout requests, and a small script sends the shopper to the verification screen. After they verify, they land right back at checkout with their cart intact.
+A code field added to the login form never appears in the block checkout, because the block checkout signs customers in without showing that form. This plugin checks the session after login, on the server. While a session is waiting for its code, the Store API refuses checkout requests, and a small script sends the shopper to the verification screen. After they verify, they land right back at checkout with their cart intact.
 
 It also guards the less visible WooCommerce routes, such as wc-ajax requests and legacy wc-api callbacks, so a held session can't slip through a side door. Payment gateway callbacks that come server to server are not affected.
 
@@ -105,6 +97,14 @@ Login security plugins are known for locking site owners out. This one is built 
 * Administrators are not gated unless you choose that role.
 * If anything goes wrong later, one line in wp-config.php or one WP-CLI command turns everything off and releases every held session at once.
 
+
+= Why add a second step to your login =
+
+Passwords leak all the time. People reuse the same password across shops, newsletters and forums, and when one of those sites is breached, attackers try the leaked email and password pairs everywhere else. Phishing emails, now often written with AI tools, trick people into typing their password on fake pages. Either way, the attacker ends up with a working password.
+
+A second step changes that. With email OTP verification switched on, a correct password is no longer enough. The attacker also needs a fresh code that was just sent to the account owner's inbox, and that code expires within minutes.
+
+For a WooCommerce store this protects what customers trust you with: their saved addresses, their order history and their account details. For membership, course and community sites it stops shared or leaked passwords from becoming shared accounts.
 
 = Good habits for login security =
 
@@ -139,6 +139,8 @@ You can change the sender name and address, the subject and the message. The ema
 * WordPress login (wp-login.php) and the admin area
 * WooCommerce My Account, classic checkout and block checkout
 * social login and other plugins that log users in through WordPress's normal login
+* Ultimate Member, BuddyPress, bbPress, Tutor LMS, Easy Digital Downloads, Dokan and ProfilePress, each tested through its own login form
+* WPS Hide Login, LoginPress, Limit Login Attempts Reloaded and Loginizer, each tested running alongside
 * the REST API and XML-RPC: for roles that need a code, logging in there with the main password is blocked, so apps and scripts use Application Passwords instead
 * persistent session storage such as Redis
 * any SMTP or transactional email plugin
@@ -261,6 +263,16 @@ Yes. Both use WordPress's normal login, so the customer is sent to the verificat
 
 It helps a lot against sign-ups made with made-up or mistyped email addresses. Turn on "Verify email at registration" and new accounts must confirm a code sent to their address. Sign-ups that never verify are removed automatically after two days, unless they have placed an order.
 
+= Does it work with Ultimate Member, BuddyPress, bbPress, Tutor LMS, Easy Digital Downloads, Dokan and ProfilePress? =
+
+Yes. Version 1.0.2 was tested with Ultimate Member 2.14.3, BuddyPress 14.5.7, bbPress 2.6.23, Tutor LMS 4.2.4, Easy Digital Downloads 3.7.3, Dokan Lite 5.3.8 and ProfilePress 4.18.2. With each one, a login through that plugin's own form leads to the code screen, its account and dashboard pages stay closed until the code is entered, and the user then lands where they were going. That includes the Tutor LMS login popup, the ProfilePress login form and the Easy Digital Downloads checkout login.
+
+Tick the role those users have. Ultimate Member members, Tutor LMS students and Easy Digital Downloads customers are usually Subscribers, and Dokan vendors have their own vendor role. With "Verify email at registration" on, people who sign up through these plugins' forms are asked for a code when they sign up or at their first login. bbPress is the exception: its sign-up form sends WordPress's own set-password email instead.
+
+= Does it work with WPS Hide Login, LoginPress, Limit Login Attempts Reloaded and Loginizer? =
+
+Yes. Version 1.0.2 was tested alongside WPS Hide Login 1.9.20, LoginPress 7.0.0, Limit Login Attempts Reloaded 3.4.10 and Loginizer 2.1.4. With a hidden login address, logging in there leads to the code screen, and the screen's log out link uses the hidden address. LoginPress's styled login page and its email-only login both lead to the code screen. With a login limiter, the limiter checks the password first and the code comes after. Wrong codes do not use up the limiter's attempts, and a user the limiter has locked out is not sent a code.
+
 = Does it work with social login plugins? =
 
 Yes, if the social login plugin logs users in through WordPress's normal login, which most do. The session is held until the code is entered, the same as for a password login. Roles you don't select are not affected.
@@ -347,7 +359,7 @@ No. Codes go by email only. That keeps it free to run, with no SMS gateway, no p
 
 = What are the requirements? =
 
-WordPress 7.0 or newer and PHP 8.2 or newer. WooCommerce is optional. Your site also needs to be able to send email, which you confirm with the test code before switching anything on.
+WordPress 6.5 or newer and PHP 8.1 or newer. WooCommerce is optional. Your site also needs to be able to send email, which you confirm with the test code before switching anything on.
 
 = What if a customer can no longer open their email? =
 
@@ -416,12 +428,16 @@ Please report security bugs found in the source code of the ShivWeb Login Verifi
 == Screenshots ==
 
 1. The verification screen a user sees after entering their password.
-2. The login code email.
-3. Settings: choose which roles need a code, then prove your site can send email before turning it on.
-4. Email verification on the register form, before the account is created.
-5. Help improve the plugin: the opt-in choice in the settings.
+2. WooCommerce block checkout: a returning customer logs in, enters the emailed code and lands back at checkout with the cart intact.
+3. The login code email.
+4. Settings: choose which roles need a code. Turning it on takes a test code sent to your own inbox, so a broken mailer can't lock anyone out.
+5. Email verification on the register form, before the account is created.
 
 == Changelog ==
+
+= 1.0.2 =
+* New: Works on PHP 8.1 and on WordPress 6.5 or newer. Earlier versions needed PHP 8.2 and WordPress 7.0.
+* Tested the login, My Account and block checkout flows on WordPress 6.5 with WooCommerce 9.4.5.
 
 = 1.0.1 =
 * New: Optional weekly usage report. Nothing is sent until an administrator clicks Allow.
@@ -436,6 +452,9 @@ Please report security bugs found in the source code of the ShivWeb Login Verifi
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Now works on PHP 8.1 and on WordPress 6.5 or newer.
 
 = 1.0.1 =
 Fixes a case where the daily cleanup could remove an active account. Adds an opt-in usage report.

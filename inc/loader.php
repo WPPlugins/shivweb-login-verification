@@ -4,7 +4,7 @@
  *
  * Loaded by the bootstrap only after the PHP / WordPress requirement
  * checks have passed, so this file and everything under inc/ may use
- * PHP 8.2 syntax freely.
+ * PHP 8.1 syntax freely.
  *
  * @package ShivwebLoginVerification
  */
